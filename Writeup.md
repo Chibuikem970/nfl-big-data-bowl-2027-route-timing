@@ -46,6 +46,19 @@ The timing pattern survived even when I removed player identity. For this compar
 
 Most receivers had one go attempt. I checked the next second of movement after yard two against the early portions of three Combine drills, the go, comeback and dagger. I weighted drills equally after averaging attempts within each type. The check covered 156 drill reps and 1,282 NFL routes for 47 receivers. Against tight looks, receivers fell at least one yard below their personal three-drill reference on 58% of routes versus 27% with room. Excluding the go drill gave 56% versus 26%. Other drills can test the pattern, though they cannot establish repeatability of the go itself.
 
+### Would I use this on draft day?
+
+I predicted each rookie’s mean three-second depth using only Combine results, training on earlier classes. Each receiver with complete data counted once, even with one route. I compared forty and ten-yard times with go depth two seconds past the crossing and first-second gain averaged across three drills.
+
+**Mean absolute error in yards, lower is better**
+
+| Rookie class | Earlier mean | Stopwatch | Drills | Both |
+|---|---:|---:|---:|---:|
+| 2024 (20 receivers) | 1.15 | 1.20 | 1.54 | 1.61 |
+| 2025 (15 receivers) | 1.18 | 1.38 | 1.28 | 1.35 |
+
+The earlier mean won twice. These small classes mix assignments and opportunities. I would leave this measure off the draft board.
+
 ## Watch beyond the release when the comparison calls for it
 
 I matched routes without reuse within receiver, season, alignment position, coverage family and down group (first/second or third/fourth). Pairs had to be within 15 yards of distance to goal, five yards of distance to go and four yards of distance to the nearest sideline. I minimized the sum of differences scaled by those limits.
@@ -70,7 +83,7 @@ Take two Elic Ayomanor go routes. At 1.5 seconds, depth differed by 0.17 yards a
 
 *Week 1 is 2025090708 / 105 and Week 5 is 2025100507 / 4536. Among five same-receiver pairs within 0.35 yards and 0.35 yd/s that straddled the predicted landmark, I chose the largest forecast contrast without selecting on outcomes. The coverages differ.*
 
-I used linear regression throughout. To depth and speed I added forward and absolute lateral velocity over the previous 0.3 seconds and the rate of change in speed over half a second. The full model also used distance to the nearest sideline, its change since the snap, distance to goal at the snap capped at 40 yards and cushion.
+I used linear regression for depth forecasts. To depth and speed I added forward and absolute lateral velocity over the previous 0.3 seconds and the rate of change in speed over half a second. The full model also used distance to the nearest sideline, its change since the snap, distance to goal at the snap capped at 40 yards and cushion.
 
 I dropped the three-per-side rule for prediction. Each fit used prior seasons and excluded the tested receiver. I averaged absolute errors within player, then across players. I explored both rookie classes during development, then checked the model on returning players and seven receivers without a recorded Combine go.
 
@@ -85,6 +98,19 @@ Use 12 yards by three seconds as an illustrative landmark and substitute the tim
 1. **Read the actual depth first.** In the 2025 rookie sample, 41 routes fell short. Of those, 37 already looked short at 1.5 seconds. For the other four, I would look for the first change in path or tempo after the freeze. Run `review_week(rookies[2025], 5)` for film keys.
 2. **If you are screening from early movement alone, test the real budget.** Ranking the whole season at once found 36 of 41 short routes in 44 clips. Resetting the budget each week to the nearest whole number to 25% of eligible routes, with a minimum of one, found 32 in the same 44 slots. Depth and speed found 28. The motion model also found 32. These are league-wide weekly pools, not a single team’s schedule.
 3. **Pair the clips.** For an Odunze pattern, compare release times from isolated and stacked splits. For a Tillman pattern, keep the release and check the stem. Ask whether the receiver was meant to clear space before calling a route late.
+
+### When the early read is wrong
+
+Eight of 45 early flags still reached 12 yards. Both extremes came against Cover 4.
+
+| Receiver | Depth at 1.5 s | Forecast at 3 s | Actual at 3 s |
+|---|---:|---:|---:|
+| Luther Burden | 5.56 | 14.99 | 11.58 |
+| Jaylin Lane | 3.20 | 11.31 | 14.11 |
+
+Burden cleared yard two 0.37 seconds earlier, yet Lane finished 2.53 yards deeper. Did the safety’s leverage or the route assignment call for a change of pace? Check the film.
+
+Run `meeting_card(rookies[2025])` for all 12 reversals. Film keys are 2025101901 / 3219 and 2025092801 / 1387.
 
 ## Limits
 
