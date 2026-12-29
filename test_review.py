@@ -57,3 +57,19 @@ assert selected.play_id.tolist() == [2, 5] and selected.found.tolist() == [0, 1]
 assert team_screen(fixture.iloc[::-1].assign(y30=0))[K].equals(selected[K])
 assert team_screen(fixture, landmark=13).found.sum() == 2
 print('Passed opponent separation, singleton exclusion, ties, threshold boundary and outcome independence.')
+
+# Group A has a genuine choice, B is all short, C never short, D a singleton.
+audit_src = next(''.join(c['source']) for c in d['cells'] if ''.join(c['source']).startswith('def choice_audit('))
+exec(audit_src.split('def repeat_screen(')[0])
+cases = pd.DataFrame({
+    'game_id':[1,1,1,1,2,2,3], 'play_id':range(7), 'nfl_id':range(7),
+    'possession_team':list('AABBCCD'), 'y30':[9,12,8,9,12,14,6],
+    'Context':[9,13,9,10,12,14,6], 'Old':[13,9,9,10,12,14,6],
+})
+cases['Direction']=cases.Context
+cases['y15']=cases.Old
+for frame in [cases, cases.iloc[::-1]]:
+    result=choice_audit(frame, 'fixture')
+    assert list(result.index)==[(1,'A')]
+    assert result.Context.iloc[0]==1 and result.Old.iloc[0]==0
+print('Passed ranking checks on mixed, automatic, impossible and singleton groups.')

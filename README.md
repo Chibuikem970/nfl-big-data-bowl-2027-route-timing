@@ -1,6 +1,6 @@
 # The Speed Comes Back. The Yards Don’t.
 
-**NFL Big Data Bowl 2027 · Open Track · Version 7**  
+**NFL Big Data Bowl 2027 · Open Track · Version 8**  
 Chibuikem Anele
 
 [Competition entry](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/writeups/the-speed-comes-back-the-yards-dont) · [Run on Kaggle](https://www.kaggle.com/code/chibuikemanele001/go-routes-from-combine-speed-to-nfl-depth) · [Read the analysis](Writeup.md) · [Open the notebook](Route_Timing.ipynb)
@@ -80,7 +80,7 @@ python -m pip install -r requirements.txt
 python -m jupyter lab Route_Timing.ipynb
 ```
 
-Run all 25 code cells in order. The six PNG files are regenerated in the working directory. The notebook checks frame continuity, unique play keys, player separation between training and test sets, and the prediction cutoff.
+Run all 26 code cells in order. The notebook regenerates six PNG figures. To rebuild the seventh, place `choice_plot.py` beside the notebook and run `from choice_plot import render` followed by `render(mixed25)` after the final cell. The notebook checks frame continuity, unique play keys, player separation between training and test sets, and the prediction cutoff.
 
 ## Use the film tools
 
@@ -114,6 +114,21 @@ At 12 yards, 91 of 163 selected routes were short (55.8%). Out of the 97 groups 
 The full model’s gain over depth and speed was 4.9 percentage points across all choices (95% game bootstrap interval 1.2–8.8). At 10 yards the gain was 1.2 points (0.0–3.1). At 14 yards it was zero. This exploratory comparison reuses the 2025 forecasts and holds them fixed across 10,000 game resamples. The motion-only screen matched the full model at 12 yards.
 
 Run `team_screen(team_pool, method="Context", landmark=12)` after the last analysis cell. Filter the result on `possession_team` and `week` for a meeting. Each clip follows one receiver. The same snap can supply two candidates. Ties go to the lower play ID, then player ID. The landmark changes the grade, never the ranking.
+
+## When did the ranking matter?
+
+![Six automatic hits, 66 groups without a short route and 91 with both outcomes. The full model selected 85 short routes in those 91 groups.](choices.png)
+
+Rank before examining outcomes. Then split offense-game groups by whether every route, no route or some routes fell short of 12 yards. Only the last group lets the choice change the result. These groups are identifiable after the play and cannot be used to filter the queue in advance.
+
+| Screen | All short | None short | Mixed | Depth and speed hits in mixed groups | Motion hits | Full hits | Full wins / losses / ties vs depth and speed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2024, trained on 2023 | 1 | 65 | 51 | 45 | 45 | 46 | 1 / 0 / 50 |
+| 2025 | 6 | 66 | 91 | 77 | 85 | 85 | 9 / 1 / 81 |
+| 2025, non-target routes only | 6 | 65 | 72 | 59 | 65 | 66 | 7 / 0 / 65 |
+| 2025, at least two snaps | 6 | 64 | 91 | 77 | 85 | 85 | 9 / 1 / 81 |
+
+The 2025 total of 91 successful picks combines six automatic hits and 85 hits where the choice mattered. The 2024 test excludes each evaluated receiver from training. The improvement was just one pick that year. Treat the magnitude as uncertain. These checks reuse seasons explored during development. The subsets overlap.
 
 ## Test the calculations without competition data
 

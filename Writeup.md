@@ -8,9 +8,7 @@ A receiver can recover his speed and still be four yards behind. To decide where
 
 On two first-and-10 plays, Caleb Williams took a shotgun snap, faced Cover 3 and threw short to DJ Moore after 3.4 seconds. Watch **Rome Odunze**. Neither pass went his way.
 
-Freeze both plays at three seconds. On the first, Odunze is running 8.31 yards per second and has gained 16.62 yards downfield. On the second, he is moving slightly faster at 8.48. He has gained only 12.49 yards.
-
-Where would you look for those missing **4.13 yards**?
+Freeze at three seconds. Odunze is moving faster on the second play (8.48 versus 8.31 yards per second), yet he has gained only 12.49 yards against 16.62. Where did the **4.13 yards** go?
 
 ![Two Odunze routes and the same Combine trace aligned at two yards](split.png)
 
@@ -18,15 +16,15 @@ Start at his release. With 9.10 yards between him and his primary defender at th
 
 The two replays ended 3.75 yards apart. That sends me back to the first steps. The formation changed from 2×2 to 3×1, so I would check his assignment before asking him to release differently.
 
-*Film keys (game / play) are 2024100601 / 3545 and 2024112800 / 2191. I selected this pair after reviewing the data to illustrate the calculation. The sample below estimates the size of the pattern.*
+*Film keys (game / play) are 2024100601 / 3545 and 2024112800 / 2191. I chose this example after reviewing the data.*
 
 ## Give the drill an NFL clock
 
-I used the 10 Hz GO_ROUTE_RIGHT drill. Depth is progress along the field from the receiver’s own start. I flipped leftward NFL plays so the sign means the same thing.
+I measured progress from each receiver’s starting position, flipping leftward plays. The 10 Hz GO_ROUTE_RIGHT drill has no NFL snap. I aligned repeated attempts at the first two-yard crossing, interpolated between frames and averaged the aligned traces.
 
-There is no NFL snap in the Combine drill. I aligned each trace to its first two-yard crossing, interpolating between frames and averaging repeated drills after alignment. Subtract the NFL crossing time from three seconds. Advance that far from yard two on the Combine trace. Read the resulting depth, including the first two yards.
+For example, Odunze’s 0.97-second crossing leaves 2.03 seconds of drill running before the freeze. His 1.37-second crossing leaves 1.63. Read both depths from the same trace, including the first two yards.
 
-This gives two numbers for a film comparison. The **replay gap** is how much the earlier crossing buys at drill pace. The **remainder** is the actual gap minus that replay gap. If the remainder is large, check the path and tempo after the release.
+The difference is the **replay gap**. Subtract it from the actual gap. A large **remainder** sends me to the path and tempo after the release.
 
 ## How much of the pattern survives?
 
@@ -64,7 +62,7 @@ Most receivers had one go attempt. I averaged first-second gains after yard two 
 
 ### Would I use this on draft day?
 
-I predicted rookie mean three-second depth from earlier rookie classes. Each receiver with complete data counted once. The stopwatch model used forty and ten-yard times. The drill model used go depth two seconds after crossing yard two and average first-second gain across the three drills.
+I predicted each rookie’s mean depth from earlier classes, weighting receivers equally. Inputs were forty and ten-yard times, go depth two seconds after yard two and first-second gain across three drills.
 
 | Rookie class | Earlier mean | Stopwatch | Drills | Both |
 |---|---:|---:|---:|---:|
@@ -112,9 +110,15 @@ Trained on 821 routes, the model cut error from 1.093 to 0.830 yards on 177 rook
 
 ### One clip per offense
 
-For 2025 rookies and returning receivers, I picked the lowest forecast per offense per game, requiring two or more eligible routes. Of 163 groups across 140 games, 97 had a route short of 12 yards. The full model found **91 of 97**, motion alone 91, depth and speed 83, early depth alone 81.
+Suppose the staff can review one receiver per game. I selected the lowest forecast for each offense with at least two eligible routes. Only then did I check the results.
 
-The full model gained 4.9 percentage points over depth and speed across all 163 choices (95% game bootstrap interval 1.2–8.8). At 14 yards both found 123. Set the landmark from the playbook before screening.
+In 2025, 91 of 163 picks fell short of 12 yards. Six were guaranteed because every candidate fell short. In 66 groups none did. **Where the choice mattered, the full model found 85 of 91**, winning nine and losing one against depth and speed. Motion alone tied the full model.
+
+Removing targeted routes left a 66–59 advantage in 72 mixed groups. Repeating the screen in 2024 with 2023 training data gave only 46–45 in 51. The size of the gain varies.
+
+![Among 91 mixed groups, early depth found 75, depth and speed 77, motion and full models 85 each.](choices.png)
+
+Across all 163 choices in 2025 the gain was 4.9 percentage points (95% game bootstrap interval 1.2–8.8). At 14 yards both found 123. Use the playbook to set the landmark.
 
 ### When the early read is wrong
 
@@ -137,4 +141,4 @@ Only 177 of 568 otherwise eligible 2025 rookie routes met the three-second requi
 
 No coaches have graded these clips. The notebook hides predictions for 30 randomly selected receiver routes. Two coaches can independently call the landmark at the freeze, then review the full play and label release, stem, assignment or unclear. Lock both sheets before checking agreement.
 
-**Data and code.** The National Football League, NFL Big Data Bowl 2027, Kaggle. The companion notebook rebuilds the comparisons and figures. AI tools assisted with analysis, coding, visualization and writing.
+**Data and code.** The National Football League, NFL Big Data Bowl 2027, Kaggle. Code and figure sources are linked below. AI tools assisted with analysis, coding, visualization and writing.
