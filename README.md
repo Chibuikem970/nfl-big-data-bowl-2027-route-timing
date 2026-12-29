@@ -1,6 +1,6 @@
 # The Speed Comes Back. The Yards Don’t.
 
-**NFL Big Data Bowl 2027 · Open Track · Version 5**  
+**NFL Big Data Bowl 2027 · Open Track · Version 6**  
 Chibuikem Anele
 
 [Competition entry](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/writeups/the-speed-comes-back-the-yards-dont) · [Run on Kaggle](https://www.kaggle.com/code/chibuikemanele001/go-routes-from-combine-speed-to-nfl-depth) · [Read the analysis](Writeup.md) · [Open the notebook](Route_Timing.ipynb)
@@ -30,7 +30,7 @@ The model uses only measurements available through 1.5 seconds to forecast depth
 
 For 2025 rookies, receiver-weighted mean absolute error fell from 1.093 to 0.830 yards. Most of the improvement came from measuring movement direction. The replay gap was 1.415 yards with individual traces and 1.414 with a shared trace. Reassigning the traces 10,000 times placed the middle 95% between 1.406 and 1.421 yards. Individual replay is a film-room reference, with no demonstrated advantage for ranking prospects.
 
-The sample requires a pass at or after three seconds. That condition is unknown at the forecast point. Use this for retrospective review. Both rookie classes informed development.
+The three-second forecast requires a pass at or after three seconds. That condition is unknown at the forecast point. Use this for retrospective review. Both rookie classes informed development.
 
 ## Can the drills help on draft day?
 
@@ -43,6 +43,32 @@ Run `scouting_check(sample)` to compare forecasts of each rookie’s mean depth 
 
 Adding drills to stopwatch times increased error by 0.415 yards in 2024 and reduced it by 0.030 in 2025. The 2025 paired bootstrap interval for the reduction spans zero (−0.101 to 0.165). The earlier rookie mean won both comparisons. These small, selected samples offer no reliable draft ranking signal for this target.
 
+A second target was rookie mean speed at two seconds. Adding go velocity to stopwatch times raised mean absolute error from 0.284 to 0.321 yd/s in 2024 (23 rookies) and from 0.285 to 0.316 in 2025 (17 rookies). Both paired intervals for improvement include zero.
+
+## Earlier throws and offensive outcomes
+
+The timing gap also appears on quicker passes. Each row independently requires three routes under each cushion condition per receiver. The shorter throw window is a subset of the first row.
+
+| Freeze | Pass release | Routes | Receivers | Depth gap, yards (95% interval) |
+|---|---|---:|---:|---:|
+| 1.5 s | ≥1.5 s | 4,173 | 61 | 1.06 (0.97–1.14) |
+| 1.5 s | 1.5 to <3 s | 2,701 | 57 | 1.09 (0.99–1.19) |
+| 2 s | ≥2 s | 3,719 | 59 | 1.55 (1.40–1.69) |
+| 2.5 s | ≥2.5 s | 2,541 | 55 | 1.75 (1.54–1.96) |
+| 3 s | ≥3 s | 1,389 | 49 | 1.64 (1.28–1.99) |
+
+These changing samples do not describe a single trajectory. Passes before 1.5 seconds are outside the test.
+
+| Sample | Plays | EPA per extra yard (95% interval) | Win probability points per yard (95% interval) |
+|---|---:|---:|---:|
+| All eligible | 4,075 | +0.034 (−0.026 to +0.093) | +0.078 (−0.078 to +0.234) |
+| Release before 3 s | 2,663 | +0.028 (−0.038 to +0.093) | +0.0004 (−0.184 to +0.185) |
+| 2025 | 1,711 | +0.015 (−0.068 to +0.098) | +0.010 (−0.240 to +0.260) |
+
+None of the intervals excludes zero. The last two rows overlap the overall sample.
+
+For the outcome analysis, each play counts once. Average eligible receivers’ depth at 1.5 seconds within play. Regress expected points added (EPA) and offensive win probability change in percentage points on that depth. Adjust for down, distance, sideline, runway, cushion, pre-snap expected points, coverage, offense, season, receiver count and receiver mix. Intervals cluster by game. Players recur across games and quarterback decisions affect which routes are observed. A change in timing cannot be assigned a causal point value from these data.
+
 ## Reproduce the analysis
 
 **Kaggle** — Open the [public notebook](https://www.kaggle.com/code/chibuikemanele001/go-routes-from-combine-speed-to-nfl-depth), copy it into your account, accept the [competition rules](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/rules) if needed, and confirm the NFL competition input is attached. Select **Run All** on CPU.
@@ -54,7 +80,7 @@ python -m pip install -r requirements.txt
 python -m jupyter lab Route_Timing.ipynb
 ```
 
-Run all 20 code cells in order. The five PNG files are regenerated in the working directory. The notebook checks frame continuity, unique play keys, player separation between training and test sets, and the prediction cutoff.
+Run all 23 code cells in order. The five PNG files are regenerated in the working directory. The notebook checks frame continuity, unique play keys, player separation between training and test sets, and the prediction cutoff.
 
 ## Use the film tools
 
@@ -70,6 +96,27 @@ meeting_card(rookies[2025], landmark=12, week=5)
 Use `review_week` for actual short routes. Use `meeting_card` to find disagreements in both directions, sorted by absolute forecast error. Positive errors mean the receiver got deeper than forecast. Omit `week` to see the season. Both functions return play identifiers and metrics. Video is not included. The 12-yard landmark is an example for reviewing a route’s timing. A coaching staff should use its intended landmark and account for the receiver’s assignment.
 
 In 2025, 37 of 45 flagged rookie routes finished short and four of 132 unflagged routes also finished short. For a meeting, start with the largest disagreement on each side. Look up Luther Burden in Week 7 (2025101901 / 3219) and Jaylin Lane in Week 4 (2025092801 / 1387). Both faced Cover 4. Check their assignments before grading the release.
+
+## Test the calculations without competition data
+
+Run `python test_review.py` in the repository root after installing the dependencies. The synthetic fixture has 575 receiver records on 500 plays and known effects. It checks notebook syntax, play counting, EPA slope, home and away win probability signs, percentage point conversion, reviewer disagreement and rejection of blank grades. The notebook itself requires the official input.
+
+## Independent film review protocol
+
+No coach grades have been collected. Before showing forecasts, choose the concept and landmark. Use the same 30 randomized clips for both reviewers. Keep all exported sheets and film private.
+
+```python
+sheet = blind_sheet(rookies[2025], limit=30, seed=2027)
+sheet.to_csv("clips.csv", index=False)
+```
+
+1. Give each coach a separate copy. Freeze at 1.5 seconds. Enter 1 for an expected miss or 0 for an expected hit in `expected_short`.
+2. Watch the remainder. Enter `release`, `stem`, `assignment` or `unclear` in `review_phase` and record the reason in `notes`. Do not discuss grades until both sheets are locked.
+3. Run the comparison below. Keep disagreements visible. The coaches may agree on an early read and disagree on why it happened. Agreement alone cannot establish that changing a release improves scoring.
+
+```python
+grade_review(pd.read_csv("first.csv"), pd.read_csv("second.csv"), rookies[2025], landmark=12)
+```
 
 ## Credits and licensing
 

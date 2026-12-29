@@ -1,0 +1,42 @@
+"""Run from the repository root. Synthetic fixtures only, no NFL data required."""
+import ast
+import io
+import json
+from contextlib import redirect_stdout
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+# Build a controlled sample with 500 plays. Each of the first 75 has two receivers.
+d=json.loads(Path('Route_Timing.ipynb').read_text(encoding='utf-8'))
+for cell in d['cells']:
+    if cell['cell_type'] == 'code':
+        ast.parse(''.join(cell['source']))
+K=['game_id','play_id','nfl_id']
+rng=np.random.default_rng(42)
+reg=pd.DataFrame(dict(game_id=np.arange(50),home_team_abbr='A',visitor_team_abbr='B'))
+q=pd.DataFrame(dict(game_id=np.repeat(np.arange(50),10),play_id=np.tile(np.arange(10),50),nfl_id=rng.integers(1,11,500),y15=rng.normal(4,1,500),air0=rng.uniform(2,4,500),season=2025,down=1,cushion=3,runway=25,sideline=7,yards_to_go=10,team_coverage_type='man'))
+q=pd.concat([q,q.head(75).assign(nfl_id=12)],ignore_index=True)
+def read(name,cols):
+ o=q[K].copy()
+ o['possession_team']=np.where(q.game_id%2==0,'A','B')
+ o['expected_points_added']=q.y15*.2-1
+ o['expected_points']=.5
+ o['home_team_win_probability_added']=np.where(q.game_id%2==0,1,-1)*q.y15*.005
+ return o
+rookies={2025:q.assign(Context=11,y30=10)}
+output = io.StringIO()
+with redirect_stdout(output):
+    for cell in d['cells']:
+        src = ''.join(cell['source'])
+        if src.startswith(('def value_check(', 'def blind_sheet(')):
+            exec(src)
+
+lines = output.getvalue().splitlines()
+assert len(lines) == 4 and lines[0].startswith('VALUE all 575 500 50 ')
+for line in lines[:3]:
+    estimates = ast.literal_eval(line.split('pct pts ')[1])
+    np.testing.assert_allclose(estimates, [[0.2]*3, [0.5]*3])
+assert lines[-1].startswith('REVIEW tests passed')
+print('Passed syntax, play aggregation, EPA, win probability sign and scale, and review checks.')
