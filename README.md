@@ -1,6 +1,6 @@
 # The Speed Comes Back. The Yards Don’t.
 
-**NFL Big Data Bowl 2027 · Open Track · Version 6**  
+**NFL Big Data Bowl 2027 · Open Track · Version 7**  
 Chibuikem Anele
 
 [Competition entry](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/writeups/the-speed-comes-back-the-yards-dont) · [Run on Kaggle](https://www.kaggle.com/code/chibuikemanele001/go-routes-from-combine-speed-to-nfl-depth) · [Read the analysis](Writeup.md) · [Open the notebook](Route_Timing.ipynb)
@@ -80,7 +80,7 @@ python -m pip install -r requirements.txt
 python -m jupyter lab Route_Timing.ipynb
 ```
 
-Run all 23 code cells in order. The five PNG files are regenerated in the working directory. The notebook checks frame continuity, unique play keys, player separation between training and test sets, and the prediction cutoff.
+Run all 25 code cells in order. The six PNG files are regenerated in the working directory. The notebook checks frame continuity, unique play keys, player separation between training and test sets, and the prediction cutoff.
 
 ## Use the film tools
 
@@ -97,9 +97,27 @@ Use `review_week` for actual short routes. Use `meeting_card` to find disagreeme
 
 In 2025, 37 of 45 flagged rookie routes finished short and four of 132 unflagged routes also finished short. For a meeting, start with the largest disagreement on each side. Look up Luther Burden in Week 7 (2025101901 / 3219) and Jaylin Lane in Week 4 (2025092801 / 1387). Both faced Cover 4. Check their assignments before grading the release.
 
+![Forecast versus actual outcomes on 177 rookie routes. Four unexpected misses and eight recoveries.](landmark.png)
+
+## One clip per offense per game
+
+Among 635 qualifying routes by 2025 rookies and returning receivers, 117 offense-game groups offered a single route. The remaining 518 routes created 163 choices across 140 games. Pick one receiver per group using the lowest predicted depth. How often does the selected receiver finish short?
+
+| Landmark | Groups with a miss | Random expectation | Early depth | Depth and speed | Motion | Full model |
+|---|---:|---:|---:|---:|---:|---:|
+| 10 yards | 39 | 15.4 | 32 | 34 | 35 | 36 |
+| 12 yards | 97 | 41.2 | 81 | 83 | 91 | 91 |
+| 14 yards | 126 | 75.6 | 117 | 123 | 124 | 123 |
+
+At 12 yards, 91 of 163 selected routes were short (55.8%). Out of the 97 groups where finding a short route was possible, the model found one in 91 (93.8%). The first rate measures yield per clip. The second measures opportunities captured. The random column sums each group’s fraction of short routes.
+
+The full model’s gain over depth and speed was 4.9 percentage points across all choices (95% game bootstrap interval 1.2–8.8). At 10 yards the gain was 1.2 points (0.0–3.1). At 14 yards it was zero. This exploratory comparison reuses the 2025 forecasts and holds them fixed across 10,000 game resamples. The motion-only screen matched the full model at 12 yards.
+
+Run `team_screen(team_pool, method="Context", landmark=12)` after the last analysis cell. Filter the result on `possession_team` and `week` for a meeting. Each clip follows one receiver. The same snap can supply two candidates. Ties go to the lower play ID, then player ID. The landmark changes the grade, never the ranking.
+
 ## Test the calculations without competition data
 
-Run `python test_review.py` in the repository root after installing the dependencies. The synthetic fixture has 575 receiver records on 500 plays and known effects. It checks notebook syntax, play counting, EPA slope, home and away win probability signs, percentage point conversion, reviewer disagreement and rejection of blank grades. The notebook itself requires the official input.
+Run `python test_review.py` in the repository root after installing the dependencies. The synthetic fixture has 575 receiver records on 500 plays and known effects. It checks notebook syntax, play counting, EPA slope, home and away win probability signs, percentage point conversion, reviewer disagreement and rejection of blank grades, tied rankings, opponent separation, singleton exclusion and outcome independence. The notebook itself requires the official input.
 
 ## Independent film review protocol
 

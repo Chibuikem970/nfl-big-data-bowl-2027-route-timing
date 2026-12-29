@@ -4,7 +4,9 @@
 
 ## Same quarterback. Same target. Watch the other receiver.
 
-On two first-and-10 plays, Caleb Williams took a shotgun snap, faced Cover 3 and threw short to DJ Moore after 3.4 seconds. I want to watch **Rome Odunze**, the receiver who got neither pass.
+A receiver can recover his speed and still be four yards behind. To decide where to rewind, time the first two yards, then check which way he is moving.
+
+On two first-and-10 plays, Caleb Williams took a shotgun snap, faced Cover 3 and threw short to DJ Moore after 3.4 seconds. Watch **Rome Odunze**. Neither pass went his way.
 
 Freeze both plays at three seconds. On the first, Odunze is running 8.31 yards per second and has gained 16.62 yards downfield. On the second, he is moving slightly faster at 8.48. He has gained only 12.49 yards.
 
@@ -48,7 +50,7 @@ The gap was already visible on passes thrown between 1.5 and just under three se
 | 1.5 s, all throws at or after freeze | 4,173 | 61 | 1.06 (0.97–1.14) |
 | 3 s, all throws at or after freeze | 1,389 | 49 | 1.64 (1.28–1.99) |
 
-The first row is part of the second. Neither covers passes before 1.5 seconds.
+The first row is a subset of the second.
 
 ### Is an extra yard worth points?
 
@@ -69,7 +71,7 @@ I predicted rookie mean three-second depth from earlier rookie classes. Each rec
 | 2024 (20 receivers) | 1.15 | 1.20 | 1.54 | 1.61 |
 | 2025 (15 receivers) | 1.18 | 1.38 | 1.28 | 1.35 |
 
-The earlier mean had the lowest mean absolute error in yards both years. I would leave this depth measure off the draft board. I also tested rookie speed at two seconds. Adding Combine go velocity to stopwatch times increased error in both classes.
+The earlier mean had the lowest mean absolute error in yards both years. Leave depth off the draft board. I also tested rookie speed at two seconds. Adding Combine go velocity to stopwatch times increased error in both classes.
 
 ## When to watch beyond the release
 
@@ -101,17 +103,24 @@ I dropped the three-per-side rule, fit earlier seasons excluding tested receiver
 
 ![Three-second depth forecast errors across four tests](errors.png)
 
-For 2025 rookies, training on 821 routes and testing on 177 cut error from 1.093 to 0.830 yards versus depth and speed. The reduction was 24%, with a paired difference of 0.26 yards (0.14–0.39). The motion model alone reached 0.886. Adding field context improved that by 0.056 yards, with an interval from −0.046 to 0.150. Direction carries much of the improvement. Individual drill measurements did not consistently improve the forecast.
+Trained on 821 routes, the model cut error from 1.093 to 0.830 yards on 177 rookie routes in 2025. The reduction was 24%, with a paired difference of 0.26 yards (0.14–0.39). The motion model alone reached 0.886. Adding field context improved that by 0.056 yards, with an interval from −0.046 to 0.150. Direction carries much of the improvement. Individual drill measurements did not consistently improve the forecast.
 
 ## A Tuesday cut-up
 
 1. **Set the landmark.** Substitute your concept’s timing for 12 yards at three seconds. Of 41 short routes by 2025 rookies, 37 already looked short at 1.5 seconds. For the other four, watch what changed after the freeze.
-2. **Budget the clips.** Each week I took the lowest forecasts across the league, rounding 25% of eligible routes to the nearest whole clip with a minimum of one. In 44 slots, the full and motion models each caught 32 misses versus 28 for depth and speed.
-3. **Pair the clips.** Compare releases from isolated and stacked splits for Odunze. Check the stem for Tillman. Was the receiver assigned to clear space?
+2. **Pair the clips.** Compare releases from isolated and stacked splits for Odunze. Check the stem for Tillman. Was the receiver assigned to clear space?
+
+### One clip per offense
+
+For 2025 rookies and returning receivers, I picked the lowest forecast per offense per game, requiring two or more eligible routes. Of 163 groups across 140 games, 97 had a route short of 12 yards. The full model found **91 of 97**, motion alone 91, depth and speed 83, early depth alone 81.
+
+The full model gained 4.9 percentage points over depth and speed across all 163 choices (95% game bootstrap interval 1.2–8.8). At 14 yards both found 123. Set the landmark from the playbook before screening.
 
 ### When the early read is wrong
 
-Eight of 45 early flags still reached 12 yards. The largest errors in each direction came against Cover 4.
+![Of 45 early flags, 37 finished short and eight recovered. Four of 132 unflagged routes finished short.](landmark.png)
+
+The biggest surprise in each direction came against Cover 4.
 
 | Receiver | Depth at 1.5 s | Forecast at 3 s | Actual at 3 s |
 |---|---:|---:|---:|
@@ -120,12 +129,12 @@ Eight of 45 early flags still reached 12 yards. The largest errors in each direc
 
 Burden cleared yard two 0.37 seconds earlier, yet Lane finished 2.53 yards deeper. Did the safety’s leverage or the route assignment call for a change of pace? Check the film.
 
-Run `meeting_card(rookies[2025])` for all 12 reversals. Film keys are 2025101901 / 3219 and 2025092801 / 1387.
+Run `meeting_card(rookies[2025])` for all 12 disagreements. Film keys are 2025101901 / 3219 and 2025092801 / 1387.
 
 ## Limits and an independent test
 
 Only 177 of 568 otherwise eligible 2025 rookie routes met the three-second requirement. Use the forecast retrospectively. Moving the replay start from yard one to two to three changed the gap from 1.01 to 1.41 to 1.72 yards. Intervals omit model selection and shared opponents.
 
-No coaches have graded these clips. The notebook draws 30 plays without showing predictions. Two coaches can independently call the landmark at the freeze, then review the full play and label release, stem, assignment or unclear. Lock both sheets before checking agreement.
+No coaches have graded these clips. The notebook hides predictions for 30 randomly selected receiver routes. Two coaches can independently call the landmark at the freeze, then review the full play and label release, stem, assignment or unclear. Lock both sheets before checking agreement.
 
 **Data and code.** The National Football League, NFL Big Data Bowl 2027, Kaggle. The companion notebook rebuilds the comparisons and figures. AI tools assisted with analysis, coding, visualization and writing.

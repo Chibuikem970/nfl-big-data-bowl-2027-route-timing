@@ -40,3 +40,20 @@ for line in lines[:3]:
     np.testing.assert_allclose(estimates, [[0.2]*3, [0.5]*3])
 assert lines[-1].startswith('REVIEW tests passed')
 print('Passed syntax, play aggregation, EPA, win probability sign and scale, and review checks.')
+
+# Screen only games with a choice, keep the teams separate, and break ties by ID.
+screen_src = next(''.join(c['source']) for c in d['cells'] if ''.join(c['source']).startswith('def team_screen('))
+exec(screen_src.split('def team_check(')[0])
+fixture = pd.DataFrame({
+    'game_id': [1, 1, 1, 1, 2],
+    'play_id': [3, 2, 4, 5, 6],
+    'nfl_id': [1, 2, 3, 4, 5],
+    'possession_team': ['A', 'A', 'B', 'B', 'A'],
+    'Context': [11, 11, 13, 10, 9],
+    'y30': [9, 12, 15, 11, 10],
+})
+selected = team_screen(fixture)
+assert selected.play_id.tolist() == [2, 5] and selected.found.tolist() == [0, 1]
+assert team_screen(fixture.iloc[::-1].assign(y30=0))[K].equals(selected[K])
+assert team_screen(fixture, landmark=13).found.sum() == 2
+print('Passed opponent separation, singleton exclusion, ties, threshold boundary and outcome independence.')
